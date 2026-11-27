@@ -19,9 +19,10 @@ status page, an auditor dashboard with 7-day occupancy history, and admin user m
 |---|---|
 | UI repository | https://github.com/ShaanSolanki/wms-ui |
 | API repository | https://github.com/ShaanSolanki/wms-api (setup: [API README](https://github.com/ShaanSolanki/wms-api#readme)) |
-| Hosted UI | _added at deployment_ |
-| Login page | _added at deployment_ (`/login`) |
-| Hosted API | _added at deployment_ (Swagger at `/api/docs/`, health at `/health/`) |
+| Hosted UI | https://wms-ui-alpha.vercel.app (Vercel) |
+| Login page | https://wms-ui-alpha.vercel.app/login |
+| Hosted API | https://wms-api-fiex.onrender.com (Render, Ohio). Swagger: https://wms-api-fiex.onrender.com/api/docs/ · health: `/health/` |
+| Hosted database | Neon Postgres (US East). Free tier, persistent; Render's disk is not used for data |
 | Design | [DESIGN.md](DESIGN.md) · Testing: [TESTING.md](TESTING.md) · AI usage: [AI_USAGE.md](AI_USAGE.md) |
 
 Demo usernames: `demo_admin`, `demo_auditor`, `demo_technician`. Passwords are provided separately,
