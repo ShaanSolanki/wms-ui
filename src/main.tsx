@@ -1,8 +1,10 @@
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import '@mantine/charts/styles.css';
+import '@fontsource-variable/inter';
+import './global.css';
 
-import { ColorSchemeScript, MantineProvider, createTheme } from '@mantine/core';
+import { Badge, Button, ColorSchemeScript, MantineProvider, Modal, Paper, Table, createTheme } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
@@ -15,8 +17,21 @@ import { AuthProvider } from './auth/AuthContext';
 
 const theme = createTheme({
   primaryColor: 'blue',
-  defaultRadius: 'md',
-  fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+  primaryShade: { light: 7, dark: 5 },
+  defaultRadius: 'sm',
+  fontFamily: "'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  fontFamilyMonospace: "ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace",
+  headings: { fontWeight: '650' },
+  components: {
+    Badge: Badge.extend({
+      defaultProps: { radius: 'sm', variant: 'light' },
+      styles: { root: { textTransform: 'none', fontWeight: 550, letterSpacing: 0 } },
+    }),
+    Button: Button.extend({ defaultProps: { radius: 'sm' } }),
+    Paper: Paper.extend({ defaultProps: { radius: 'md' } }),
+    Modal: Modal.extend({ defaultProps: { radius: 'md', centered: true } }),
+    Table: Table.extend({ defaultProps: { verticalSpacing: 'xs' } }),
+  },
 });
 
 const queryClient = new QueryClient({

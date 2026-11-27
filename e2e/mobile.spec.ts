@@ -24,7 +24,7 @@ test('map is usable on a phone and the details sheet opens', async ({ page, tech
 
   // Tapping an occupied cell opens the bottom sheet with its pallet.
   await cellButton(page, code!).tap();
-  const sheet = page.getByRole('dialog', { name: `Location ${code}` });
+  const sheet = page.getByRole('region', { name: `Location ${code}` });
   await expect(sheet.getByTestId('pallet-details')).toContainText(loaded.pallet_number);
-  await expect(sheet.getByRole('button', { name: 'Unload' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Unload to A1' })).toBeVisible();
 });

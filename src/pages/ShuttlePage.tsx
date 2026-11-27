@@ -1,8 +1,7 @@
-import { Badge, Group, Paper, RingProgress, Skeleton, Stack, Text, Title } from '@mantine/core';
+import { Badge, Box, Group, Progress, Skeleton, Stack, Text } from '@mantine/core';
 import { useDocumentTitle } from '@mantine/hooks';
 import {
   IconBatteryCharging,
-  IconCircleCheck,
   IconPlayerPause,
   IconPlugConnectedX,
   IconRobot,
@@ -12,7 +11,8 @@ import {
 
 import { useShuttle } from '../api/queries';
 import type { Shuttle } from '../api/types';
-import { formatDateTime } from '../format';
+import { PageHeader } from '../components/PageHeader';
+import { formatDateTime, formatRelative } from '../format';
 import { ErrorState } from './StatusPages';
 
 const STATUS: Record<Shuttle['status'], { color: string; label: string; Icon: typeof IconRobot }> = {
@@ -29,71 +29,90 @@ function batteryColor(percent: number) {
   return 'red';
 }
 
+function batteryNote(percent: number) {
+  if (percent >= 50) return 'Healthy';
+  if (percent >= 20) return 'Charge soon';
+  return 'Low, charge before the next move';
+}
+
 export function ShuttlePage() {
   useDocumentTitle('Shuttle · Warehouse');
   const shuttle = useShuttle();
+  const s = shuttle.data;
 
   return (
-    <Stack gap="md" maw={520}>
-      <Title order={1} size="h2">
-        Shuttle status
-      </Title>
-      {shuttle.isPending && <Skeleton h={220} />}
+    <>
+      <PageHeader title="Shuttle" description="Moves pallets between transfer point A1 and the storage locations." />
+      {shuttle.isPending && <Skeleton h={220} maw={560} />}
       {shuttle.isError && <ErrorState error={shuttle.error} onRetry={() => shuttle.refetch()} />}
-      {shuttle.data && (
-        <Paper withBorder p="lg" data-testid="shuttle-card">
-          <Group justify="space-between" wrap="wrap" gap="lg">
-            <Stack gap="xs">
-              <Group gap="xs">
-                <IconRobot size={28} aria-hidden />
-                <Text fz="xl" fw={700} data-testid="shuttle-identifier">
-                  {shuttle.data.identifier}
+      {s && (
+        <Box className="panel" maw={560} data-testid="shuttle-card">
+          <Group justify="space-between" px="md" py="md" style={{ borderBottom: '1px solid var(--panel-border)' }}>
+            <Group gap="sm">
+              <Box
+                w={40}
+                h={40}
+                style={{
+                  display: 'grid',
+                  placeItems: 'center',
+                  borderRadius: 'var(--mantine-radius-sm)',
+                  background: 'var(--mantine-color-gray-light)',
+                }}
+              >
+                <IconRobot size={22} stroke={1.6} aria-hidden />
+              </Box>
+              <Box>
+                <Text className="eyebrow">Shuttle</Text>
+                <Text fz={20} fw={700} className="mono" lh={1.2} data-testid="shuttle-identifier">
+                  {s.identifier}
                 </Text>
-              </Group>
-              <Group gap="xs">
-                <Text size="sm" c="dimmed">
-                  Status
-                </Text>
-                {(() => {
-                  const s = STATUS[shuttle.data.status];
-                  return (
-                    <Badge color={s.color} size="lg" leftSection={<s.Icon size={14} />} data-testid="shuttle-status">
-                      {s.label}
-                    </Badge>
-                  );
-                })()}
-              </Group>
-              <Text size="xs" c="dimmed">
-                Last updated {formatDateTime(shuttle.data.updated_at)}
-              </Text>
-            </Stack>
-            <RingProgress
-              size={140}
-              thickness={14}
-              roundCaps
-              sections={[{ value: shuttle.data.battery_percent, color: batteryColor(shuttle.data.battery_percent) }]}
-              label={
-                <Stack gap={0} align="center">
-                  <Text fz="xl" fw={700} data-testid="shuttle-battery">
-                    {shuttle.data.battery_percent}%
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    battery
-                  </Text>
-                </Stack>
-              }
-              aria-label={`Battery ${shuttle.data.battery_percent} percent`}
-            />
+              </Box>
+            </Group>
+            {(() => {
+              const st = STATUS[s.status];
+              return (
+                <Badge color={st.color} size="lg" leftSection={<st.Icon size={14} />} data-testid="shuttle-status">
+                  {st.label}
+                </Badge>
+              );
+            })()}
           </Group>
-        </Paper>
+
+          <Stack gap="xs" p="md">
+            <Group justify="space-between" align="baseline">
+              <Text size="sm" c="dimmed">
+                Battery
+              </Text>
+              <Text fz={28} fw={650} className="tabular" lh={1} data-testid="shuttle-battery">
+                {s.battery_percent}%
+              </Text>
+            </Group>
+            <Progress
+              value={s.battery_percent}
+              color={batteryColor(s.battery_percent)}
+              size="lg"
+              radius="sm"
+              aria-label={`Battery ${s.battery_percent} percent`}
+            />
+            <Text size="xs" c="dimmed">
+              {batteryNote(s.battery_percent)}
+            </Text>
+          </Stack>
+
+          <Group justify="space-between" px="md" py="sm" style={{ borderTop: '1px solid var(--panel-border)' }}>
+            <Text size="xs" c="dimmed">
+              Last reported
+            </Text>
+            <Text size="xs" title={formatDateTime(s.updated_at)}>
+              {formatRelative(s.updated_at)}
+            </Text>
+          </Group>
+        </Box>
       )}
-      <Group gap={6}>
-        <IconCircleCheck size={16} color="var(--mantine-color-dimmed)" aria-hidden />
-        <Text size="xs" c="dimmed">
-          Values are read from the database. Loads and unloads complete instantly in this application, so the
-          shuttle is not animated.
-        </Text>
-      </Group>
-    </Stack>
+      <Text size="xs" c="dimmed" mt="md" maw={560}>
+        Values come from the database. Loads and unloads complete instantly in this application, so shuttle movement
+        is not simulated.
+      </Text>
+    </>
   );
 }

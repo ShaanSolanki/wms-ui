@@ -1,11 +1,11 @@
 import {
   Alert,
+  Box,
   Badge,
   Button,
   Group,
   Menu,
   Modal,
-  Paper,
   PasswordInput,
   ScrollArea,
   Select,
@@ -14,7 +14,6 @@ import {
   Table,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core';
 import { useDocumentTitle } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
@@ -26,6 +25,7 @@ import { useUserMutations, useUsers } from '../api/queries';
 import type { Role, User } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ROLE_COLOR } from '../components/AppLayout';
+import { PageHeader } from '../components/PageHeader';
 import { formatDateTime } from '../format';
 import { ErrorState } from './StatusPages';
 
@@ -67,21 +67,22 @@ export function UsersPage() {
 
   return (
     <Stack gap="md">
-      <Group justify="space-between">
-        <Title order={1} size="h2">
-          Users
-        </Title>
-        <Button leftSection={<IconUserPlus size={16} />} onClick={() => setDialog({ kind: 'create' })}>
-          New user
-        </Button>
-      </Group>
+      <PageHeader
+        title="Users"
+        description="Create accounts, assign roles and remove access."
+        actions={
+          <Button leftSection={<IconUserPlus size={16} />} onClick={() => setDialog({ kind: 'create' })}>
+            New user
+          </Button>
+        }
+      />
 
       {users.isPending && <Skeleton h={240} />}
       {users.isError && <ErrorState error={users.error} onRetry={() => users.refetch()} />}
       {users.data && (
-        <Paper withBorder>
+        <Box className="panel">
           <ScrollArea type="auto">
-            <Table miw={560} verticalSpacing="sm" data-testid="users-table">
+            <Table miw={560} verticalSpacing="sm" highlightOnHover data-testid="users-table">
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Username</Table.Th>
@@ -104,7 +105,7 @@ export function UsersPage() {
                       )}
                     </Table.Td>
                     <Table.Td>
-                      <Badge color={ROLE_COLOR[u.role]} variant="light">
+                      <Badge color={ROLE_COLOR[u.role]} variant="light" tt="capitalize">
                         {u.role}
                       </Badge>
                     </Table.Td>
@@ -153,7 +154,7 @@ export function UsersPage() {
               </Table.Tbody>
             </Table>
           </ScrollArea>
-        </Paper>
+        </Box>
       )}
       <Text size="xs" c="dimmed">
         Removing access deactivates the account: the person can no longer sign in, existing sessions stop working,

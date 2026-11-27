@@ -10,9 +10,9 @@ test.describe('Auditor is read-only', () => {
 
     await expect(page.getByRole('button', { name: 'Load pallet' })).toHaveCount(0);
     await cellButton(page, code!).click();
-    const drawer = page.getByRole('dialog', { name: `Location ${code}` });
+    const drawer = page.getByRole('region', { name: `Location ${code}` });
     await expect(drawer.getByTestId('pallet-details')).toContainText(loaded.pallet_number);
-    await expect(drawer.getByRole('button', { name: 'Unload' })).toHaveCount(0);
+    await expect(drawer.getByRole('button', { name: /unload/i })).toHaveCount(0);
 
     // Hiding buttons is not security: a direct request with the auditor's token gets 403.
     const auditor = await Api.as('auditor');
@@ -26,7 +26,7 @@ test.describe('Auditor is read-only', () => {
 
   test('can open the dashboard but not user administration', async ({ page }) => {
     await page.goto('/dashboard');
-    await expect(page.getByRole('heading', { name: 'Auditor dashboard' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Users' })).toHaveCount(0);
     await page.goto('/users');
     await expect(page.getByRole('heading', { name: "You don't have access to this page" })).toBeVisible();

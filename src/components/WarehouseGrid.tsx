@@ -7,6 +7,15 @@ import classes from './WarehouseGrid.module.css';
 const COLUMNS = ['A', 'B', 'C', 'D', 'E'];
 const ROWS = [1, 2, 3, 4, 5];
 
+type State = 'free' | 'occupied' | 'transfer';
+const STATE_LABEL: Record<State, string> = { free: 'Free', occupied: 'Occupied', transfer: 'Transfer' };
+const STATE_ICON = { free: IconCheck, occupied: IconPackage, transfer: IconArrowsExchange };
+
+export function cellState(cell: Cell): State {
+  if (cell.kind === 'transfer') return 'transfer';
+  return cell.occupied ? 'occupied' : 'free';
+}
+
 export function describeCell(cell: Cell): string {
   if (cell.kind === 'transfer') return `${cell.code}, transfer point`;
   if (cell.pallet) return `${cell.code}, occupied, pallet ${cell.pallet.pallet_number}`;
@@ -23,12 +32,10 @@ interface Props {
 export function WarehouseGrid({ cells, selected, onSelect }: Props) {
   const byCode = new Map(cells.map((c) => [c.code, c]));
 
-  // Arrow keys move focus between cells (optional polish, cheap to add).
+  // Arrow keys move focus between cells.
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const code = (event.target as HTMLElement).dataset.code;
     if (!code) return;
-    const col = COLUMNS.indexOf(code[0]!);
-    const row = Number(code.slice(1));
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
@@ -37,8 +44,8 @@ export function WarehouseGrid({ cells, selected, onSelect }: Props) {
     };
     const move = moves[event.key];
     if (!move) return;
-    const nextCol = COLUMNS[col + move[0]];
-    const nextRow = row + move[1];
+    const nextCol = COLUMNS[COLUMNS.indexOf(code[0]!) + move[0]];
+    const nextRow = Number(code.slice(1)) + move[1];
     if (!nextCol || nextRow < 1 || nextRow > 5) return;
     event.preventDefault();
     event.currentTarget.querySelector<HTMLButtonElement>(`[data-code="${nextCol}${nextRow}"]`)?.focus();
@@ -47,7 +54,7 @@ export function WarehouseGrid({ cells, selected, onSelect }: Props) {
   return (
     <div className={classes.grid} role="grid" aria-label="Warehouse floor, columns A to E, rows 1 to 5" onKeyDown={onKeyDown}>
       <div role="row" style={{ display: 'contents' }}>
-        <span className={classes.axis} aria-hidden />
+        <span aria-hidden />
         {COLUMNS.map((col) => (
           <span key={col} className={classes.axis} role="columnheader">
             {col}
@@ -62,8 +69,8 @@ export function WarehouseGrid({ cells, selected, onSelect }: Props) {
           {COLUMNS.map((col) => {
             const cell = byCode.get(`${col}${row}`);
             if (!cell) return <span key={col} />;
-            const state = cell.kind === 'transfer' ? 'transfer' : cell.occupied ? 'occupied' : 'free';
-            const Icon = state === 'transfer' ? IconArrowsExchange : state === 'occupied' ? IconPackage : IconCheck;
+            const state = cellState(cell);
+            const Icon = STATE_ICON[state];
             return (
               <span key={col} role="gridcell" style={{ display: 'contents' }}>
                 <button
@@ -77,11 +84,14 @@ export function WarehouseGrid({ cells, selected, onSelect }: Props) {
                   onClick={() => onSelect(cell)}
                 >
                   <span className={classes.code}>{cell.code}</span>
-                  <Icon className={classes.icon} stroke={2} aria-hidden />
-                  <span className={classes.state}>
-                    {state === 'transfer' ? 'Transfer' : state === 'occupied' ? 'Occupied' : 'Free'}
+                  <span className={classes.content}>
+                    {cell.pallet && <span className={classes.pallet}>{cell.pallet.pallet_number}</span>}
+                    {cell.pallet && <span className={classes.item}>{cell.pallet.item_name}</span>}
+                    <span className={classes.state}>
+                      <Icon stroke={2.2} aria-hidden />
+                      {STATE_LABEL[state]}
+                    </span>
                   </span>
-                  {cell.pallet && <span className={classes.pallet}>{cell.pallet.pallet_number}</span>}
                 </button>
               </span>
             );
@@ -93,22 +103,16 @@ export function WarehouseGrid({ cells, selected, onSelect }: Props) {
 }
 
 export function Legend() {
-  const items = [
-    { cls: classes.free, Icon: IconCheck, label: 'Free storage' },
-    { cls: classes.occupied, Icon: IconPackage, label: 'Occupied storage' },
-    { cls: classes.transfer, Icon: IconArrowsExchange, label: 'A1 transfer point' },
+  const items: { state: State; label: string }[] = [
+    { state: 'free', label: 'Free' },
+    { state: 'occupied', label: 'Occupied' },
+    { state: 'transfer', label: 'A1 transfer point' },
   ];
   return (
-    <ul aria-label="Legend" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, listStyle: 'none', margin: 0, padding: 0 }}>
-      {items.map(({ cls, Icon, label }) => (
-        <li key={label} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--mantine-font-size-sm)' }}>
-          <span
-            className={`${classes.cell} ${cls}`}
-            style={{ width: 24, height: 24, padding: 0, cursor: 'default', borderWidth: 2 }}
-            aria-hidden
-          >
-            <Icon size={14} />
-          </span>
+    <ul className={classes.legend} aria-label="Legend">
+      {items.map(({ state, label }) => (
+        <li key={state}>
+          <span className={`${classes.swatch} ${classes[state]}`} aria-hidden />
           {label}
         </li>
       ))}

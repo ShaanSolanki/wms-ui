@@ -1,0 +1,42 @@
+:root {
+  --app-bg: var(--mantine-color-gray-0);
+  --panel-bg: var(--mantine-color-white);
+  --panel-border: var(--mantine-color-gray-3);
+  --muted: var(--mantine-color-gray-6);
+}
+
+[data-mantine-color-scheme='dark'] {
+  --app-bg: var(--mantine-color-dark-8);
+  --panel-bg: var(--mantine-color-dark-7);
+  --panel-border: var(--mantine-color-dark-4);
+  --muted: var(--mantine-color-dark-2);
+}
+
+body {
+  background: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.92em;
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

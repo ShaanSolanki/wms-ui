@@ -40,9 +40,9 @@ test.describe('Technician stock operations', () => {
     await page.goto('/map');
 
     await cellButton(page, code!).click();
-    const drawer = page.getByRole('dialog', { name: `Location ${code}` });
+    const drawer = page.getByRole('region', { name: `Location ${code}` });
     await expect(drawer.getByTestId('pallet-details')).toContainText(loaded.pallet_number);
-    await drawer.getByRole('button', { name: 'Unload' }).click();
+    await drawer.getByRole('button', { name: 'Unload to A1' }).click();
 
     // The confirmation names the pallet before anything happens.
     const confirm = page.getByRole('dialog', { name: 'Unload pallet?' });
@@ -113,9 +113,9 @@ test.describe('Technician stock operations', () => {
     await expect(a1).toHaveAccessibleName('A1, transfer point');
 
     await a1.click();
-    const drawer = page.getByRole('dialog', { name: 'Location A1' });
+    const drawer = page.getByRole('region', { name: 'Location A1' });
     await expect(drawer.getByText('Transfer point')).toBeVisible();
-    await expect(drawer.getByRole('button', { name: 'Unload' })).toHaveCount(0);
+    await expect(drawer.getByRole('button', { name: /unload/i })).toHaveCount(0);
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Load pallet' }).click();

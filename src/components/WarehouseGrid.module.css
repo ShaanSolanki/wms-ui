@@ -1,98 +1,213 @@
 .grid {
   display: grid;
-  grid-template-columns: 1.5rem repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: 20px repeat(5, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
-  max-width: 620px;
 }
 
 .axis {
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
   font-weight: 600;
-  font-size: var(--mantine-font-size-sm);
-  color: var(--mantine-color-dimmed);
+  color: var(--muted);
 }
 
+/* One storage slot. Colour + icon + word, so state never depends on colour alone. */
 .cell {
+  --tone: var(--mantine-color-gray-6);
+  --tone-bg: var(--mantine-color-gray-light);
+  --tone-text: var(--mantine-color-gray-light-color);
+
+  position: relative;
   aspect-ratio: 1;
   min-width: 0;
-  padding: 4px 2px;
-  border: 2px solid;
-  border-radius: var(--mantine-radius-md);
+  padding: 8px 8px 7px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--tone-bg);
+  color: var(--mantine-color-text);
   font: inherit;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+  justify-content: space-between;
   cursor: pointer;
-  transition: transform 80ms ease, box-shadow 80ms ease;
   overflow: hidden;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* Status stripe along the top edge. */
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--tone);
 }
 
 .cell:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--mantine-shadow-sm);
+  border-color: var(--tone);
 }
 
-.cell:focus-visible,
-.selected {
-  outline: 3px solid var(--mantine-color-yellow-5);
+.cell:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;
 }
 
+.selected {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 0 2px var(--panel-bg),
+    0 0 0 4px var(--mantine-primary-color-filled);
+}
+
 .free {
-  background: var(--mantine-color-green-light);
-  border-color: var(--mantine-color-green-6);
-  color: var(--mantine-color-green-light-color);
+  --tone: var(--mantine-color-green-6);
+  --tone-bg: var(--mantine-color-green-light);
+  --tone-text: var(--mantine-color-green-light-color);
 }
 
 .occupied {
-  background: var(--mantine-color-red-light);
-  border-color: var(--mantine-color-red-6);
-  color: var(--mantine-color-red-light-color);
+  --tone: var(--mantine-color-red-6);
+  --tone-bg: var(--mantine-color-red-light);
+  --tone-text: var(--mantine-color-red-light-color);
 }
 
 .transfer {
-  background: var(--mantine-color-blue-light);
-  border-color: var(--mantine-color-blue-6);
+  --tone: var(--mantine-color-blue-6);
+  --tone-bg: var(--mantine-color-blue-light);
+  --tone-text: var(--mantine-color-blue-light-color);
   border-style: dashed;
-  color: var(--mantine-color-blue-light-color);
 }
 
 .code {
+  font-family: var(--mantine-font-family-monospace);
   font-weight: 700;
-  font-size: clamp(0.8rem, 2.6vw, 1.05rem);
+  font-size: clamp(11px, 2.4vw, 14px);
   line-height: 1;
 }
 
-.state {
-  font-size: clamp(0.55rem, 1.9vw, 0.75rem);
-  font-weight: 600;
-  line-height: 1.1;
+.content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .pallet {
-  font-size: clamp(0.5rem, 1.7vw, 0.7rem);
-  max-width: 100%;
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 600;
+  font-size: clamp(9px, 1.9vw, 12px);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.item {
+  font-size: 11px;
+  color: var(--muted);
   white-space: nowrap;
-  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.icon {
-  width: clamp(14px, 4vw, 20px);
-  height: clamp(14px, 4vw, 20px);
+.state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(9px, 1.8vw, 11.5px);
+  font-weight: 600;
+  color: var(--tone-text);
+  line-height: 1;
 }
 
-@media (max-width: 400px) {
+.state svg {
+  flex: none;
+  width: clamp(11px, 2.4vw, 14px);
+  height: clamp(11px, 2.4vw, 14px);
+}
+
+/* Dark mode: keep the status words green/red/blue, not near-white. */
+:global([data-mantine-color-scheme='dark']) .free {
+  --tone-text: var(--mantine-color-green-4);
+}
+:global([data-mantine-color-scheme='dark']) .occupied {
+  --tone-text: var(--mantine-color-red-4);
+}
+:global([data-mantine-color-scheme='dark']) .transfer {
+  --tone-text: var(--mantine-color-blue-4);
+}
+
+/* Narrow cells: keep code + status, drop secondary text. */
+@media (max-width: 1100px) {
+  .item {
+    display: none;
+  }
+}
+
+/* Phones: the status word must never be cut, so drop the pallet number and icon first. */
+@media (max-width: 520px) {
+  .pallet,
+  .state svg {
+    display: none;
+  }
   .grid {
-    gap: 4px;
+    gap: 6px;
+    grid-template-columns: 14px repeat(5, minmax(0, 1fr));
+  }
+  .cell {
+    padding: 7px 5px 6px;
+  }
+  .state {
+    font-size: clamp(9px, 2.5vw, 11px);
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 370px) {
+  .grid {
+    gap: 5px;
+    grid-template-columns: 14px repeat(5, minmax(0, 1fr));
+  }
+  .cell {
+    padding: 6px 5px 5px;
   }
   .pallet {
     display: none;
   }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--tone);
+  background: var(--tone-bg);
+  box-shadow: inset 0 2px 0 var(--tone);
+}
+
+.swatch.transfer {
+  border-style: dashed;
 }
