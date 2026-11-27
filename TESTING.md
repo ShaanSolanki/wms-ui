@@ -103,4 +103,9 @@ Gaps, honestly:
 cd wms-api && python -m pytest
 ```
 
-Recorded 27 Nov 2026: **83 passed in ~2 s** (Python 3.13, SQLite). CI runs the same suite on Python 3.12.
+Recorded 27 Nov 2026:
+
+- **83 passed in ~2 s** on SQLite (Python 3.13, local). CI runs the same suite on Python 3.12.
+- **83 passed** against **Neon Postgres** (the hosted database engine; pytest creates and drops its own test database), so
+  the partial unique indexes, check constraints and `select_for_update` path behave the same on both engines.
+  (It took 11 minutes only because every query crossed India → US-East.)

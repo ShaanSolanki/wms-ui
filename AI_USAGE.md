@@ -22,7 +22,7 @@ I reviewed, ran and tested every part.
 
 ## How outputs were checked
 
-- **Every suite was run, not assumed:** pytest (83 tests) and Playwright (18 tests) locally, with
+- **Every suite was run, not assumed:** pytest (83 tests, on SQLite and on Neon Postgres) and Playwright (18 tests) locally, with
   Playwright run twice in a row against the same database to prove repeatability and cleanup.
 - **The constraints were exercised directly** in a Django shell: a second pallet in the same
   location, a duplicate in-stock pallet number and quantity 0 all fail in the database itself, and a
