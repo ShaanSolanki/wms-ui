@@ -86,7 +86,7 @@ the [API README](https://github.com/ShaanSolanki/wms-api#environment-variables).
 - **Playwright:** `npm test`. 18 tests (3 sign-in setups, 14 desktop, 1 Pixel 7): workflows, roles
   (UI and API 403s), concurrency conflict, validation, user admin, **cross-session sync within 5 s**,
   dashboard consistency, mobile. **Recorded 27 Nov 2026: 18 passed, twice in a row on the same DB.**
-- **API (pytest):** 83 tests. Recorded: all passed.
+- **API (pytest):** 85 tests. Recorded: all passed (SQLite and Neon Postgres).
 - Details, approach, recorded output and known gaps: [TESTING.md](TESTING.md).
 
 ## Known limitations

@@ -19,10 +19,12 @@ I reviewed, ran and tested every part.
 | React UI | Generated component by component; I checked it in the browser at desktop and phone sizes |
 | pytest + Playwright suites | Generated scenarios from my list of risks; all run locally |
 | DESIGN.md / README / TESTING.md | Drafted by AI from the code, then edited to match what was actually built |
+| UI visual redesign | After the first version looked like a default component-library app, I asked for a calmer operations-tool look; the AI rebuilt layout, map cells and dashboard and I reviewed screenshots at desktop and phone sizes |
+| Deployment | I signed in to GitHub, Render, Vercel and Neon; the AI filled the service forms in a browser, set environment variables and verified the hosted URLs |
 
 ## How outputs were checked
 
-- **Every suite was run, not assumed:** pytest (83 tests, on SQLite and on Neon Postgres) and Playwright (18 tests) locally, with
+- **Every suite was run, not assumed:** pytest (85 tests; also run on Neon Postgres) and Playwright (18 tests) locally, with
   Playwright run twice in a row against the same database to prove repeatability and cleanup.
 - **The constraints were exercised directly** in a Django shell: a second pallet in the same
   location, a duplicate in-stock pallet number and quantity 0 all fail in the database itself, and a
@@ -69,6 +71,14 @@ These were real problems in the first AI output, found by running things:
     with a second fresh-clone run.
 12. **Vite reloaded pages mid-test** because it watched `playwright-report/`, which Playwright rewrites
     at the start of every run. This caused an intermittent setup failure. The test artifacts are now excluded from the watcher.
+
+13. **Sample history was not reproducible just after midnight.** A test failed when run at 00:20 IST:
+    seeding placed some of "today's" events before midnight, which changed yesterday's value. Today's events
+    are now kept between midnight and now, with a regression test that fakes 00:03.
+14. **Origin values with a trailing slash** (e.g. `{ui_url}/`) would fail django-cors-headers' startup check and
+    stop the API from starting. Origins are now normalised, with a test.
+15. **Status words cut off on phones** ("Occupie") were spotted in screenshots after the redesign. On narrow
+    screens the pallet number and icon are dropped first, so the status word always fits.
 
 ## Remaining uncertainty
 

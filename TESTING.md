@@ -87,6 +87,14 @@ The first version of this simulation **failed**: on a fresh clone the first page
 for Vite to pre-bundle dependencies, so the sign-in setup timed out. Fixed by pre-bundling at server start
 (`optimizeDeps.include` + `warmup`, cold first load is about 5 s now) and a 120 s timeout for the setup project only.
 
+**After the UI redesign (27 Nov):** `npm test` 18 passed (1.2m) locally, and the E2E CI job passed on Ubuntu from a
+fresh install. Selectors were updated (details are now a `region` beside the map instead of a dialog).
+
+**Hosted smoke check (28 Nov, scripted Playwright against the hosted URLs, not part of `npm test`):** all three roles
+sign in; the technician loaded and unloaded a pallet; the auditor dashboard showed 7 days and no Load button on the map; the admin
+Users page loaded; on a Pixel 7 viewport there was no horizontal overflow and the details sheet opened. The hosted API
+returned 403 for auditor → `/api/users/` and technician → `/api/dashboard/summary/`.
+
 After runs 1 and 2 the warehouse still had the same 12 occupied locations as after seeding (cleanup works).
 Skipped tests: none. Known flaky tests: none observed.
 
@@ -105,7 +113,7 @@ cd wms-api && python -m pytest
 
 Recorded 27 Nov 2026:
 
-- **83 passed in ~2 s** on SQLite (Python 3.13, local). CI runs the same suite on Python 3.12.
-- **83 passed** against **Neon Postgres** (the hosted database engine; pytest creates and drops its own test database), so
+- **85 passed in ~2.5 s** on SQLite (28 Nov, after the midnight seeding fix below) (Python 3.13, local). CI runs the same suite on Python 3.12.
+- **83 passed** (27 Nov, before two tests were added) against **Neon Postgres** (the hosted database engine; pytest creates and drops its own test database), so
   the partial unique indexes, check constraints and `select_for_update` path behave the same on both engines.
   (It took 11 minutes only because every query crossed India → US-East.)
