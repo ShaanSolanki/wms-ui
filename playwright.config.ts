@@ -29,7 +29,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    // Setup runs first against a freshly started dev server, so give the cold first page load room.
+    { name: 'setup', testMatch: /auth\.setup\.ts/, timeout: 120_000 },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
