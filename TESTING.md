@@ -76,7 +76,18 @@ Run 1: 18 passed (1.0m)
 Run 2: 18 passed (1.5m)
 ```
 
-After both runs the warehouse still had the same 12 occupied locations as after seeding (cleanup works).
+**Evaluator simulation** (`scripts/eval-local.sh`: fresh clones of both committed repos, new venv,
+fresh `npm install`, `playwright install chromium`, `migrate`, `seed_demo`, `npm start`, `npm test`):
+
+```
+Run 3 (fresh clones, cold Vite cache): 18 passed (3.4m), exit code 0, JSON report written
+```
+
+The first version of this simulation **failed**: on a fresh clone the first page load waited more than 45 s
+for Vite to pre-bundle dependencies, so the sign-in setup timed out. Fixed by pre-bundling at server start
+(`optimizeDeps.include` + `warmup`, cold first load is about 5 s now) and a 120 s timeout for the setup project only.
+
+After runs 1 and 2 the warehouse still had the same 12 occupied locations as after seeding (cleanup works).
 Skipped tests: none. Known flaky tests: none observed.
 
 Gaps, honestly:

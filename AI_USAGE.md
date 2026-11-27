@@ -62,6 +62,14 @@ These were real problems in the first AI output, found by running things:
 10. **Slow tests:** the API suite took 73 s because of PBKDF2 password hashing. Tests now use a fast
     hasher (test-only), and the suite runs in about 2 s.
 
+11. **Cold start on a fresh clone.** The evaluator simulation script (fresh clones, cold caches)
+    failed even though every local run had passed: the first page load waited more than 45 s for Vite
+    dependency pre-bundling, so sign-in timed out. Local runs had hidden it because of a warm
+    `node_modules/.vite` cache. Fixed with `optimizeDeps.include` and `warmup` (about 5 s cold), and verified
+    with a second fresh-clone run.
+12. **Vite reloaded pages mid-test** because it watched `playwright-report/`, which Playwright rewrites
+    at the start of every run. This caused an intermittent setup failure. The test artifacts are now excluded from the watcher.
+
 ## Remaining uncertainty
 
 - Behaviour under **real Postgres row locking** with truly simultaneous requests is reasoned about
