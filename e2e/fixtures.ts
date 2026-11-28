@@ -24,6 +24,26 @@ export function uniquePallet() {
   };
 }
 
+// One API login per role per worker. Access tokens live 15 minutes, far longer than the suite,
+// and this keeps the suite well under the API's login rate limit (30/min).
+const tokenCache = new Map<Role, Promise<string>>();
+
+function accessToken(role: Role): Promise<string> {
+  let token = tokenCache.get(role);
+  if (!token) {
+    token = (async () => {
+      const anon = await playwrightRequest.newContext({ baseURL: API_BASE_URL });
+      const res = await anon.post('/api/auth/login/', { data: credentials(role) });
+      expect(res.status(), `API login as ${role}`).toBe(200);
+      const { access } = (await res.json()) as { access: string };
+      await anon.dispose();
+      return access;
+    })();
+    tokenCache.set(role, token);
+  }
+  return token;
+}
+
 /** API client authenticated as a role: arranges data, verifies results and cleans up. */
 export class Api {
   constructor(
@@ -32,11 +52,7 @@ export class Api {
   ) {}
 
   static async as(role: Role): Promise<Api> {
-    const anon = await playwrightRequest.newContext({ baseURL: API_BASE_URL });
-    const res = await anon.post('/api/auth/login/', { data: credentials(role) });
-    expect(res.status(), `API login as ${role}`).toBe(200);
-    const { access } = (await res.json()) as { access: string };
-    await anon.dispose();
+    const access = await accessToken(role);
     const ctx = await playwrightRequest.newContext({
       baseURL: API_BASE_URL,
       extraHTTPHeaders: { Authorization: `Bearer ${access}` },
